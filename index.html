@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earn BD Pro | Ultimate Edition</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src='//libtl.com/sdk.js' data-zone='10589742' data-sdk='show_10589742'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root { 
+            --gold: #ffd700; --bg: #03040a; --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08); --accent: #00f2ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: #fff; font-family: 'Inter', sans-serif; min-height: 100vh; padding-bottom: 100px; background: radial-gradient(circle at 50% -10%, #1a1c3d 0%, #03040a 100%); overflow-x: hidden; }
+        .container { width: 100%; max-width: 450px; padding: 20px; margin: 0 auto; }
+
+        /* Header UI */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-info img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+        .user-info h2 { font-family: 'Syncopate'; font-size: 10px; color: var(--gold); }
+        .verified-badge { font-size: 8px; background: rgba(46, 204, 113, 0.15); color: #2ecc71; padding: 4px 8px; border-radius: 8px; border: 1px solid #2ecc71; font-weight: bold; }
+
+        /* Notice Board */
+        .admin-notice-board { background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), rgba(0, 242, 255, 0.05)); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; margin-bottom: 20px; position: relative; overflow: hidden; }
+        .admin-notice-board::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--gold); }
+        .admin-notice-board h3 { font-family: 'Syncopate'; font-size: 10px; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .admin-notice-board p { font-size: 12px; line-height: 1.5; color: #ccc; }
+
+        /* Stats Dashboard Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: var(--glass); border: 1px solid var(--glass-border); padding: 15px; border-radius: 20px; text-align: center; }
+        .stat-card i { font-size: 18px; color: var(--gold); margin-bottom: 8px; }
+        .stat-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .stat-card p { font-size: 8px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Main Wallet Card */
+        .card-main { background: linear-gradient(145deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%); border-radius: 25px; padding: 30px 15px; text-align: center; border: 1px solid var(--glass-border); margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .card-main span { font-size: 9px; color: #888; letter-spacing: 2px; }
+        .card-main h1 { font-family: 'Syncopate'; font-size: 36px; color: #fff; margin: 10px 0; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .card-main .tk { color: var(--accent); font-weight: bold; font-size: 16px; }
+
+        /* Buttons */
+        .btn-glow { width: 100%; background: linear-gradient(90deg, #ffd700, #ff9100); padding: 16px; border-radius: 18px; border: none; color: #000; font-family: 'Syncopate'; font-weight: 800; font-size: 10px; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s; }
+        .btn-glow:active { transform: scale(0.96); }
+
+        /* Navigation Dock */
+        .nav-dock { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 420px; height: 65px; background: rgba(10, 11, 18, 0.95); backdrop-filter: blur(20px); border-radius: 22px; border: 1px solid var(--glass-border); display: flex; justify-content: space-around; align-items: center; z-index: 1000; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .nav-btn { text-align: center; color: #555; flex: 1; transition: 0.3s; cursor: pointer; border: none; background: none; outline: none; }
+        .nav-btn.active { color: var(--gold); }
+        .nav-btn i { font-size: 18px; margin-bottom: 4px; display: block; }
+        .nav-btn span { font-size: 8px; font-weight: 700; text-transform: uppercase; }
+
+        /* QR Section Style */
+        .qr-wrapper { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin: 15px auto; border: 4px solid var(--gold); }
+
+        /* Pages & Animations */
+        .page { display: none; } 
+        .page.active { display: block; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        input, select { width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); border-radius: 15px; color: #fff; margin-bottom: 12px; outline: none; font-family: 'Inter'; }
+
+        /* Withdraw History Card Styling */
+        .log-card { background: var(--glass); padding: 15px; border-radius: 18px; margin-bottom: 12px; border: 1px solid var(--glass-border); position: relative; }
+        .status-badge { position: absolute; top: 15px; right: 15px; font-size: 8px; padding: 4px 8px; border-radius: 5px; font-weight: bold; text-transform: uppercase; }
+        .pending { background: rgba(255, 165, 0, 0.15); color: #ffa500; border: 1px solid #ffa500; }
+        .success { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71; }
+        .rejected { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid #e74c3c; }
+
+        #payment-toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(46, 204, 113, 0.95); color: white; padding: 12px 20px;
+            border-radius: 50px; font-size: 11px; font-weight: bold; z-index: 2000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); display: none; align-items: center; gap: 10px;
+            border: 1px solid rgba(255,255,255,0.2); animation: toastFade 0.5s ease;
+        }
+        @keyframes toastFade { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="payment-toast"><i class="fas fa-check-circle"></i> <span id="toast-msg"></span></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="user-info">
+                <img id="user-photo" src="https://via.placeholder.com/50">
+                <div>
+                    <h2 id="user-name">LOADING...</h2>
+                    <div class="verified-badge"><i class="fas fa-check-circle"></i> VERIFIED</div>
+                </div>
+            </div>
+            <div id="my-gbv-id" style="font-size: 10px; color: var(--gold); font-weight: 700; opacity: 0.7;">ID: ---</div>
+        </div>
+
+        <div id="home" class="page active">
+            <div class="admin-notice-board">
+                <h3><i class="fas fa-bullhorn"></i> NEWS UPDATE</h3>
+                <p id="admin-text">লোড হচ্ছে...</p>
+            </div>
+
+            <div class="card-main">
+                <span>AVAILABLE BALANCE</span>
+                <h1 id="pts">0</h1>
+                <div class="tk" id="tk">৳0.00</div>
+            </div>
+
+            <button class="btn-glow" onclick="triggerAd()"><i class="fas fa-play-circle"></i> WATCH VIDEO ADS (+5 PT)</button>
+            <button class="btn-glow" onclick="claimDaily()" style="background: var(--glass); color: var(--gold); border: 1px solid var(--gold);"><i class="fas fa-gift"></i> DAILY BONUS</button>
+        </div>
+
+        <div id="profile" class="page">
+            <h2 style="font-family:'Syncopate'; font-size:11px; color:var(--gold); text-align:center; margin-bottom:20px;">ACCOUNT STATISTICS</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-play"></i>
+                    <h3 id="stat-ads">0</h3>
+                    <p>Ads Watched</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3 id="stat-refs">0</h3>
+                    <p>Total Refer</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-coins"></i>
+                    <h3 id="stat-earn">৳0.00</h3>
+                    <p>Total Earned</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-fingerprint"></i>
+                    <h3 id="stat-id">---</h3>
+                    <p>Account ID</p>
+                </div>
+            </div>
+
+            <div class="card-main" style="padding: 20px;">
+                <p style="font-size: 10px; color: var(--gold); margin-bottom: 5px; font-family: 'Syncopate';">YOUR REFERRAL QR</p>
+                <div class="qr-wrapper">
+                    <div id="qrcode"></div>
+                </div>
+                <div id="ref-link-display" style="background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; font-size:9px; color:var(--accent); border:1px dashed #444; margin-bottom:15px; word-break:break-all;">...</div>
+                <button class="btn-glow" onclick="copyRef()"><i class="fas fa-copy"></i> COPY LINK</button>
+            </div>
+        </div>
+
+        <div id="wallet" class="page">
+            <div class="card-main">
+                <h2 style="font-size:14px; color:var(--gold); margin-bottom:5px;">WITHDRAW FUNDS</h2>
+                <p id="limit-info" style="font-size: 10px; color: #888; margin-bottom: 20px;">Loading limits...</p>
+                <select id="method">
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
+                <input type="number" id="wallet-num" placeholder="Wallet Number (017...)">
+                <input type="number" id="amount" placeholder="Amount (৳)">
+                <button class="btn-glow" onclick="submitWithdraw()">SUBMIT REQUEST</button>
+            </div>
+        </div>
+
+        <div id="history" class="page">
+            <h2 style="font-family:'Syncopate'; font-size:11px; color:var(--gold); text-align:center; margin-bottom:20px;">PAYMENT LOGS</h2>
+            <div id="global-withdraw-list"></div>
+        </div>
+    </div>
+
+    <div class="nav-dock">
+        <button class="nav-btn active" onclick="navTo('home', this)"><i class="fas fa-home"></i><span>Home</span></button>
+        <button class="nav-btn" onclick="navTo('profile', this)"><i class="fas fa-chart-pie"></i><span>Stats</span></button>
+        <button class="nav-btn" onclick="navTo('wallet', this)"><i class="fas fa-wallet"></i><span>Cash</span></button>
+        <button class="nav-btn" onclick="navTo('history', this)"><i class="fas fa-history"></i><span>Logs</span></button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, update, increment, query, limitToLast, onChildChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1DamAnRjadZzyXYhq9qG10xaDJxUeOfQ",
+            authDomain: "earn-bd-pro-b918e.firebaseapp.com",
+            projectId: "earn-bd-pro-b918e",
+            databaseURL: "https://earn-bd-pro-b918e-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        window.adminSettings = { min_withdraw: 10, point_rate: 100, ad_commission: 0.05 };
+        const gbvId = localStorage.getItem('gbv_id') || Math.floor(1000000 + Math.random() * 9000000).toString();
+        localStorage.setItem('gbv_id', gbvId);
+        const userRef = ref(db, 'earners/' + gbvId);
+
+        // QR Code Generator
+        function generateQR(link) {
+            const qrContainer = document.getElementById("qrcode");
+            qrContainer.innerHTML = "";
+            new QRCode(qrContainer, {
+                text: link,
+                width: 120,
+                height: 120,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+        }
+
+        // Real-time Success Payment Toast
+        const withdrawRef = ref(db, 'withdrawals');
+        onChildChanged(withdrawRef, (snap) => {
+            const data = snap.val();
+            if (data.status === "Success" || data.status === "Confirmed") {
+                const toast = document.getElementById('payment-toast');
+                document.getElementById('toast-msg').innerText = `${data.name} just received ৳${data.amt}!`;
+                toast.style.display = 'flex';
+                setTimeout(() => { toast.style.display = 'none'; }, 5000);
+            }
+        });
+
+        onValue(ref(db, 'admin/notice'), (snap) => {
+            document.getElementById('admin-text').innerText = snap.val() || "No Update";
+        });
+
+        onValue(ref(db, 'admin/settings'), (snap) => {
+            if(snap.exists()) window.adminSettings = snap.val();
+            document.getElementById('limit-info').innerText = `Min: ৳${window.adminSettings.min_withdraw}`;
+        });
+
+        onValue(userRef, async (snap) => {
+            const user = tg.initDataUnsafe?.user;
+            if(!snap.exists()){
+                const startParam = tg.initDataUnsafe?.start_param;
+                const newUser = { 
+                    name: user?.first_name || "Guest User", 
+                    chatId: user?.id || "", points: 10, 
+                    refCount: 0, adsWatched: 0, totalEarned: 0.1, 
+                    referredBy: startParam || null 
+                };
+                await set(userRef, newUser);
+                if(startParam && startParam !== gbvId) {
+                    const l1Ref = ref(db, 'earners/' + startParam);
+                    const l1Snap = await get(l1Ref);
+                    if(l1Snap.exists()){
+                        await update(l1Ref, { points: increment(20), refCount: increment(1) });
+                    }
+                }
+            } else {
+                const d = snap.val(); window.uData = d;
+                document.getElementById('user-name').innerText = d.name.toUpperCase();
+                document.getElementById('pts').innerText = d.points;
+                document.getElementById('tk').innerText = "৳" + (d.points / window.adminSettings.point_rate).toFixed(2);
+                document.getElementById('my-gbv-id').innerText = "ID: " + gbvId;
+                document.getElementById('stat-ads').innerText = d.adsWatched || 0;
+                document.getElementById('stat-refs').innerText = d.refCount || 0;
+                document.getElementById('stat-earn').innerText = "৳" + (d.totalEarned || 0).toFixed(2);
+                document.getElementById('stat-id').innerText = gbvId;
+                
+                if(user?.photo_url) document.getElementById('user-photo').src = user.photo_url;
+                
+                window.myRawLink = `https://t.me/earnbd99pro_bot/earn_bd_pro?startapp=${gbvId}`;
+                document.getElementById('ref-link-display').innerText = window.myRawLink;
+                generateQR(window.myRawLink);
+            }
+        });
+
+        window.triggerAd = () => {
+            if(typeof show_10589742 === 'function') {
+                show_10589742().then(async () => {
+                    await update(userRef, { points: increment(5), adsWatched: increment(1), totalEarned: increment(5/window.adminSettings.point_rate) });
+                    if(window.uData?.referredBy) update(ref(db, 'earners/' + window.uData.referredBy), { points: increment(5 * 0.05) });
+                });
+            } else { alert("Ad provider not ready!"); }
+        };
+
+        window.submitWithdraw = async () => {
+            const tkAmt = parseFloat(document.getElementById('amount').value);
+            const num = document.getElementById('wallet-num').value;
+            const method = document.getElementById('method').value;
+            const dateStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+
+            if (tkAmt < window.adminSettings.min_withdraw || window.uData.points < (tkAmt * window.adminSettings.point_rate)) return alert("Check Balance/Limit!");
+            if (!num || num.length < 11) return alert("Enter Valid Number!");
+
+            await set(ref(db, 'withdrawals/' + Date.now()), { 
+                userId: gbvId, name: window.uData.name, num: num, amt: tkAmt, method: method, status: "Pending", date: dateStr
+            });
+            await update(userRef, { points: increment(-(tkAmt * window.adminSettings.point_rate)) });
+            alert("Withdraw Request Submitted!");
+        };
+
+        window.navTo = (id, el) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            if(id === 'history') loadLogs();
+        };
+
+        // Fixed Copy Link Function
+        window.copyRef = () => {
+            const link = window.myRawLink;
+            const el = document.createElement('textarea');
+            el.value = link;
+            el.setAttribute('readonly', '');
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            el.select();
+            el.setSelectionRange(0, 99999); // For mobile
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            if (tg.showAlert) {
+                tg.showAlert("Link Copied Successfully!");
+            } else {
+                alert("Link Copied Successfully!");
+            }
+        };
+
+        const loadLogs = async () => {
+            const snap = await get(query(ref(db, 'withdrawals'), limitToLast(15)));
+            const list = document.getElementById('global-withdraw-list');
+            list.innerHTML = "";
+            if(snap.exists()) {
+                const logs = Object.values(snap.val()).reverse();
+                list.innerHTML = logs.map(w => {
+                    const sClass = w.status ? w.status.toLowerCase() : "pending";
+                    return `
+                        <div class="log-card">
+                            <div style="flex:1;">
+                                <div style="font-weight:bold; font-size:12px;">${w.name}</div>
+                                <div style="font-size:10px; color:#888;">${w.num} | ${w.method}</div>
+                                <div style="font-size:9px; color:#555; margin-top:3px;">${w.date || ''}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="color:var(--accent); font-weight:bold;">৳${w.amt}</div>
+                                <span class="status-badge ${sClass}">${w.status || 'Pending'}</span>
+                            </div>
+                        </div>`;
+                }).join('');
+            } else {
+                list.innerHTML = "<p style='text-align:center; color:#555;'>No Records Found</p>";
+            }
+        };
+
+        window.claimDaily = async () => {
+            const last = window.uData?.lastBonusTime || 0;
+            if(Date.now() - last < 86400000) return alert("Try after 24 hours!");
+            await update(userRef, { points: increment(10), lastBonusTime: Date.now() });
+            alert("Daily Bonus Added!");
+        };
+    </script>
+</body>
+</html>
